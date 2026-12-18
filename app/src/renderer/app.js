@@ -142,6 +142,118 @@
     if (el) el.classList.add('sel');
   }
 
+  /* ------------------------------------------------------ menu bar + Dock (szimulált) */
+  const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const p2 = (n) => String(n).padStart(2, '0');
+  const clockText = (d = new Date()) => `${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}  ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+
+  const MB = {
+    mark: '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><rect x="1.500" y="1.500" width="5.600" height="5.600" rx="1.600"/><rect x="8.900" y="1.500" width="5.600" height="5.600" rx="1.600"/><rect x="1.500" y="8.900" width="5.600" height="5.600" rx="1.600"/><rect x="8.900" y="8.900" width="5.600" height="5.600" rx="1.600"/></svg>',
+    moon: '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M13.200 9.600A6 6 0 1 1 6.400 2.800a5 5 0 0 0 6.800 6.800z"/></svg>',
+    play: '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.400" fill="none" stroke="currentColor" stroke-width="1.300"/><path d="M6.600 5.200l4.600 2.800-4.600 2.800z" fill="currentColor"/></svg>',
+    wifi: '<svg width="17" height="16" viewBox="0 0 16 16"><path d="M1.400 6a9.200 9.200 0 0 1 13.200 0M3.700 8.600a5.800 5.800 0 0 1 8.600 0M6 11a2.600 2.600 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/><circle cx="8" cy="13.100" r="1.150" fill="currentColor"/></svg>',
+    search: '<svg width="15" height="15" viewBox="0 0 16 16"><circle cx="6.800" cy="6.800" r="4.800" fill="none" stroke="currentColor" stroke-width="1.600"/><path d="M10.400 10.400L14.400 14.400" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/></svg>',
+    cc: '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2.600" width="14" height="4.600" rx="2.300" opacity=".9"/><circle cx="4.200" cy="4.900" r="1.500" fill="#222" opacity=".85"/><rect x="1" y="8.800" width="14" height="4.600" rx="2.300" opacity=".9"/><circle cx="11.800" cy="11.100" r="1.500" fill="#222" opacity=".85"/></svg>'
+  };
+
+  function buildMenubar() {
+    const bar = document.createElement('div');
+    bar.id = 'menubar';
+    bar.innerHTML = `<div class="mb-l"><span class="mb-i mb-mark">${MB.mark}</span><span class="mb-i b">Finder</span>` +
+      ['File', 'Edit', 'View', 'Go', 'Window', 'Help'].map((t) => `<span class="mb-i">${t}</span>`).join('') +
+      `</div><div class="mb-r"><span class="mb-i">${MB.moon}</span><span class="mb-i">${MB.play}</span>` +
+      `<span class="mb-i" id="mb-bat"><svg width="25" height="13" viewBox="0 0 25 13"><rect x=".6" y=".6" width="21" height="11.800" rx="3.200" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.100"/><rect id="mb-lvl" x="2.200" y="2.200" width="17.800" height="8.600" rx="1.800" fill="currentColor"/><path d="M23 4.300v4.400c1-.4 1.600-1.200 1.600-2.200S24 4.700 23 4.300z" fill="currentColor" fill-opacity=".55"/></svg></span>` +
+      `<span class="mb-i">${MB.wifi}</span><span class="mb-i">${MB.search}</span><span class="mb-i">${MB.cc}</span>` +
+      `<span class="mb-i mb-clock" id="mb-clock">${clockText()}</span></div>`;
+    $('stage').appendChild(bar);
+    const tick = () => { const t = clockText(); const el = $('mb-clock'); if (el && el.textContent !== t) el.textContent = t; };
+    setInterval(tick, 1000);
+    try {
+      navigator.getBattery && navigator.getBattery().then((b) => {
+        const upd = () => { const l = $('mb-lvl'); if (l) l.setAttribute('width', String(Math.max(1.5, 17.8 * b.level))); };
+        upd(); b.addEventListener('levelchange', upd);
+      });
+    } catch (_) {}
+  }
+
+  const sq = (a, b, g, o = {}) => ({ bg: [a, b], g: `<svg viewBox="0 0 64 64">${g}</svg>`, ...o });
+  function dockItems() {
+    const d = new Date();
+    const cal = `<rect width="64" height="64" fill="#fff"/><text x="32" y="19" text-anchor="middle" font-family="-apple-system,Helvetica,Arial" font-size="11" font-weight="700" fill="#ff3b30" letter-spacing=".6">${MO[d.getMonth()].toUpperCase()}</text><text x="32" y="49" text-anchor="middle" font-family="-apple-system,Helvetica,Arial" font-size="31" font-weight="300" fill="#1c1c1e">${d.getDate()}</text>`;
+    const grid = [['#ff5f57', '#ffbd2e', '#28c840'], ['#4aa8ff', '#af52de', '#ff6482'], ['#30d5c8', '#ff9f0a', '#8e8e93']]
+      .map((row, r) => row.map((c, i) => `<rect x="${12 + i * 14}" y="${12 + r * 14}" width="11" height="11" rx="3" fill="${c}"/>`).join('')).join('');
+    return [
+      sq('#5ab8ff', '#1f78f0', '<path d="M11 23q0-3 3-3h12l4 4h20q3 0 3 3v18q0 3-3 3H14q-3 0-3-3z" fill="#fff"/>', { n: 'Files', run: 1 }),
+      sq('#f3f3f6', '#c9ccd4', grid, { n: 'Launcher' }),
+      sq('#ffffff', '#dce8f8', '<circle cx="32" cy="32" r="21" fill="none" stroke="#3a8ef6" stroke-width="3.200"/><g transform="rotate(45 32 32)"><path d="M32 13l6 19H26z" fill="#ff4d4d"/><path d="M32 51l6-19H26z" fill="#b9bfcc"/></g>', { n: 'Browser' }),
+      sq('#6ce07c', '#1fbf3a', '<path d="M32 14c-10.500 0-19 6.600-19 14.800 0 4.700 2.800 8.800 7.200 11.500-.6 3.200-2.500 5.800-4.700 7.800 4.400-.2 8.400-2 11.100-4.300 1.100.2 2.200.3 3.400.3 10.500 0 19-6.600 19-14.800S42.500 14 32 14z" fill="#fff"/>', { n: 'Chat', run: 1 }),
+      sq('#56b6ff', '#1a6df0', '<rect x="11" y="18" width="42" height="28" rx="4.500" fill="#fff"/><path d="M12.500 21.500L32 36l19.500-14.500" fill="none" stroke="#2a7df0" stroke-width="3" stroke-linejoin="round"/>', { n: 'Mail', run: 1, badge: '27' }),
+      sq('#9be6a8', '#4fbf6a', '<path d="M6 46L58 20" stroke="#fff" stroke-width="7" opacity=".85"/><path d="M32 11c-7.500 0-12.500 5.300-12.500 11.600 0 8.600 12.500 23.400 12.500 23.400s12.500-14.800 12.500-23.400C44.500 16.300 39.500 11 32 11z" fill="#ff4a45"/><circle cx="32" cy="22.600" r="4.800" fill="#fff"/>', { n: 'Maps' }),
+      sq('#ffffff', '#eceef2', '<rect x="9" y="12" width="46" height="40" rx="7" fill="#9ad2ff"/><circle cx="22" cy="25" r="6" fill="#ffc400"/><path d="M9 46l15-16 10 11 8-8 13 13v2a7 7 0 0 1-7 7H16a7 7 0 0 1-7-7z" fill="#34c759"/>', { n: 'Gallery' }),
+      sq('#62e581', '#22b845', '<rect x="10" y="20" width="29" height="24" rx="6.500" fill="#fff"/><path d="M42 29.500l12-7.500v20l-12-7.500z" fill="#fff"/>', { n: 'Video' }),
+      sq('#ffffff', '#ffffff', cal, { n: 'Calendar' }),
+      sq('#dcb88e', '#b88a5a', '<circle cx="32" cy="25" r="9.500" fill="#fff"/><path d="M13 52c1.500-11.500 9.500-17 19-17s17.500 5.500 19 17z" fill="#fff"/>', { n: 'Contacts' }),
+      sq('#ffffff', '#f1f1f4', '<circle cx="17" cy="20" r="4.200" fill="none" stroke="#ff9500" stroke-width="2.600"/><rect x="27" y="18" width="24" height="4.200" rx="2.100" fill="#d6d8de"/><circle cx="17" cy="32" r="4.200" fill="none" stroke="#34c759" stroke-width="2.600"/><rect x="27" y="30" width="24" height="4.200" rx="2.100" fill="#d6d8de"/><circle cx="17" cy="44" r="4.200" fill="none" stroke="#0a84ff" stroke-width="2.600"/><rect x="27" y="42" width="24" height="4.200" rx="2.100" fill="#d6d8de"/>', { n: 'Reminders' }),
+      sq('#ffffff', '#f3f3f3', '<rect width="64" height="17" fill="#ffd60a"/><path d="M12 31h40M12 40h40M12 49h26" stroke="#d8d2b0" stroke-width="2.200" stroke-linecap="round"/>', { n: 'Notes', run: 1 }),
+      sq('#ffffff', '#f2f3f6', '<path d="M10 42c5-20 11-22 14-10s8 9 12-4 11-1 15-6" fill="none" stroke="#ff9f0a" stroke-width="4.200" stroke-linecap="round"/><path d="M12 50c8-8 14-4 20-8s12-2 20-10" fill="none" stroke="#0a84ff" stroke-width="3.600" stroke-linecap="round" opacity=".9"/>', { n: 'Board' }),
+      sq('#34343a', '#000000', '<rect x="11" y="16" width="42" height="28" rx="4.500" fill="none" stroke="#fff" stroke-width="3"/><path d="M28 24l11 6-11 6z" fill="#fff"/><path d="M24 50h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>', { n: 'Video Player' }),
+      sq('#ff7b8e', '#f0213b', '<path d="M42 13v27.500a7.500 7.500 0 1 1-4.200-6.700V23l-14 3v19.500a7.500 7.500 0 1 1-4.200-6.700V22z" fill="#fff"/>', { n: 'Music', run: 1 }),
+      sq('#52de7c', '#1fa84a', '<rect x="13" y="33" width="9.500" height="17" rx="2.400" fill="#fff"/><rect x="27.300" y="20" width="9.500" height="30" rx="2.400" fill="#fff"/><rect x="41.500" y="27" width="9.500" height="23" rx="2.400" fill="#fff"/>', { n: 'Charts' }),
+      sq('#52b9ff', '#1a63f0', '<path d="M15 25h34l-2.200 26H17.200z" fill="#fff"/><path d="M24 25v-4a8 8 0 0 1 16 0v4" fill="none" stroke="#fff" stroke-width="3.600" stroke-linecap="round"/>', { n: 'Store' }),
+      sq('#cfd3dc', '#8a8f9c', '<circle cx="32" cy="32" r="17" fill="none" stroke="#f4f5f8" stroke-width="8" stroke-dasharray="5.600 5.600"/><circle cx="32" cy="32" r="12.500" fill="#f4f5f8"/><circle cx="32" cy="32" r="5.200" fill="#8a8f9c"/>', { n: 'Settings' }),
+      sq('#44506a', '#1b2133', '<circle cx="32" cy="32" r="18.500" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="32" cy="32" rx="8.500" ry="18.500" fill="none" stroke="#fff" stroke-width="2.600"/><path d="M13.500 32h37" stroke="#fff" stroke-width="2.600"/>', { n: 'Web', run: 1 }),
+      sq('#ff5c62', '#d4122a', '<circle cx="32" cy="32" r="17.500" fill="none" stroke="#fff" stroke-width="4.200"/><path d="M28 23.500l12.500 8.500L28 40.500z" fill="#fff"/>', { n: 'Player' }),
+      sq('#1d1d22', '#050507', '<path d="M32 13l16 9.500v19L32 51l-16-9.500v-19z" fill="none" stroke="#ff2d55" stroke-width="4.200" stroke-linejoin="round"/>', { n: 'Games' }),
+      'sep',
+      sq('#4fe57e', '#12b44a', '<circle cx="32" cy="32" r="18.500" fill="none" stroke="#fff" stroke-width="4.200"/><path d="M25.500 24.500c1 6.500 6.500 12.500 13.500 14.500l3.200-4.200-5.200-3.200-2.200 2.200c-3-1-5.200-4-6.200-6.200l2.200-2.200-3.200-5.200z" fill="#fff"/>', { n: 'Messenger' }),
+      sq('#ffffff', '#ececef', '<path d="M17 9h21l11 11v35H17z" fill="#fff" stroke="#cfd2da" stroke-width="2"/><rect x="11" y="30" width="32" height="15" rx="3.200" fill="#e5322d"/><text x="27" y="41.200" text-anchor="middle" font-family="-apple-system,Helvetica,Arial" font-size="9.600" font-weight="700" fill="#fff">PDF</text>', { n: 'Reader' }),
+      sq('#ff6c4f', '#e8321f', '<path d="M20 19l13 13-13 13M33 19l13 13-13 13" fill="none" stroke="#fff" stroke-width="5.200" stroke-linecap="round" stroke-linejoin="round"/>', { n: 'Transfer' }),
+      'sep',
+      sq('#2b2b30', '#0d0d10', '<rect x="10" y="16" width="44" height="32" rx="3.500" fill="#17171a" stroke="#80808a" stroke-width="2"/><path d="M10 24h44" stroke="#80808a" stroke-width="2"/><path d="M16 31h18M16 37h26" stroke="#5a5a62" stroke-width="2.200" stroke-linecap="round"/>', { n: 'Recent', square: 1 }),
+      { n: 'Trash', bg: null, g: '<svg viewBox="0 0 64 64"><rect x="13" y="12" width="38" height="5.400" rx="2.700" fill="#dfe2ea"/><path d="M17 19h30l-3 35H20z" fill="rgba(214,218,228,.34)" stroke="#dfe2ea" stroke-width="2.600" stroke-linejoin="round"/><path d="M26 26l1 22M32 26v22M38 26l-1 22" stroke="#dfe2ea" stroke-width="2.200" stroke-linecap="round"/></svg>' }
+    ];
+  }
+
+  function buildDock() {
+    const wrap = document.createElement('div'); wrap.id = 'dock-wrap';
+    const dock = document.createElement('div'); dock.id = 'dock';
+    wrap.appendChild(dock); $('stage').appendChild(wrap);
+    const items = [], seps = [];
+    dockItems().forEach((d) => {
+      if (d === 'sep') { const s = document.createElement('div'); s.className = 'dsep'; dock.appendChild(s); seps.push(s); return; }
+      const it = document.createElement('div'); it.className = 'ditem' + (d.run ? ' run' : '');
+      const bg = d.bg ? `background:linear-gradient(${d.bg[0]},${d.bg[1]});` : '';
+      it.innerHTML = `<div class="dtip">${d.n}</div><div class="dicon${d.bg ? ' sq' : ''}${d.square ? ' flat' : ''}" style="${bg}">${d.g}${d.badge ? `<i class="dbadge">${d.badge}</i>` : ''}</div>`;
+      it.addEventListener('click', () => {
+        const ic = it.querySelector('.dicon'), h = it.offsetHeight;
+        ic.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-h * 0.62}px)`, offset: .22 }, { transform: 'translateY(0)', offset: .45 },
+          { transform: `translateY(${-h * 0.4}px)`, offset: .68 }, { transform: 'translateY(0)' }], { duration: 950, easing: 'ease-out' });
+      });
+      dock.appendChild(it); items.push(it);
+    });
+
+    let base = 48, cx = [];
+    const MAXS = 1.7;
+    function size() {
+      base = clamp(Math.floor((innerWidth * 0.9 - 24 - seps.length * 17) / items.length - 5), 32, 56);
+      items.forEach((it) => { it.style.width = it.style.height = base + 'px'; });
+      dock.style.height = (base + 15) + 'px';
+      requestAnimationFrame(() => { cx = items.map((it) => { const r = it.getBoundingClientRect(); return r.left + r.width / 2; }); });
+    }
+    function mag(x) {
+      const R = base * 2.6;
+      items.forEach((it, i) => {
+        const t = Math.abs(x - cx[i]) / R;
+        const s = t >= 1 ? 1 : 1 + (MAXS - 1) * (1 + Math.cos(Math.PI * t)) / 2;
+        const px = Math.round(base * s); it.style.width = it.style.height = px + 'px';
+      });
+    }
+    wrap.addEventListener('pointermove', (e) => mag(e.clientX));
+    wrap.addEventListener('pointerleave', () => items.forEach((it) => { it.style.width = it.style.height = base + 'px'; }));
+    size(); addEventListener('resize', size);
+  }
+
   /* ----------------------------------------------------------------- windows */
   const layer = $('windows');
   const wins = new Set();
@@ -195,7 +307,7 @@
       tb.setPointerCapture(e.pointerId);
       const mv = (ev) => {
         el.style.left = (ox + ev.clientX - sx) + 'px';
-        el.style.top = clamp(oy + ev.clientY - sy, 0, innerHeight - 40) + 'px';
+        el.style.top = clamp(oy + ev.clientY - sy, 24, innerHeight - 40) + 'px';
       };
       const up = () => { tb.removeEventListener('pointermove', mv); tb.removeEventListener('pointerup', up); tb.removeEventListener('pointercancel', up); };
       tb.addEventListener('pointermove', mv); tb.addEventListener('pointerup', up); tb.addEventListener('pointercancel', up);
@@ -250,8 +362,8 @@
       const overX = i >= 3 ? w * 0.22 : 0, overY = i >= 3 ? h * 0.22 : 0;
       let best = null, bd = -1;
       for (let c = 0; c < 16; c++) {
-        const x = rand(-6, Math.max(0, W - w) + overX), y = rand(8, Math.max(8, H - h) + overY);
-        const yy = clamp(y, 8, H - 70), cx = x + w / 2, cy = yy + h / 2;
+        const x = rand(-6, Math.max(0, W - w) + overX), y = rand(34, Math.max(34, H - h - 70) + overY);
+        const yy = clamp(y, 34, H - 120), cx = x + w / 2, cy = yy + h / 2;
         let md = 1e9; out.forEach((o) => { md = Math.min(md, Math.hypot(cx - o.cx, cy - o.cy)); });
         if (md > bd) { bd = md; best = { x: Math.round(x), y: Math.round(yy), w, h, cx, cy }; }
       }
@@ -476,6 +588,8 @@
   /* -------------------------------------------------------------------- boot */
   async function boot() {
     buildIcons();
+    buildMenubar();
+    buildDock();
     paintWallpaper();
     dark.addEventListener('change', paintWallpaper);
     addEventListener('resize', () => { if (!finaleStarted) paintWallpaper(); });

@@ -39,7 +39,7 @@ body.rain.moved { cursor: default; }
 
 /* ---------- Desktop icons ---------- */
 #icons {
-  position: absolute; top: 18px; right: 12px; width: 104px;
+  position: absolute; top: 38px; right: 12px; width: 104px;
   display: flex; flex-direction: column; align-items: center; gap: 10px;
 }
 .ic { width: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 3px 0; }
@@ -55,7 +55,7 @@ body.rain.moved { cursor: default; }
 .ic.sel .lb { background: #0a5fd9; text-shadow: none; }
 
 /* ---------- Windows ---------- */
-#windows { position: absolute; inset: 0; pointer-events: none; }
+#windows { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .win {
   position: absolute; pointer-events: auto; display: flex; flex-direction: column;
   border-radius: 10px; background: var(--win); overflow: hidden;
@@ -127,7 +127,7 @@ body.rain.moved { cursor: default; }
 
 /* ---------- HUD / hint / boot ---------- */
 #hud {
-  position: fixed; left: 50%; bottom: 96px; width: 200px; height: 200px; margin-left: -100px; z-index: 900;
+  position: fixed; left: 50%; bottom: 120px; width: 200px; height: 200px; margin-left: -100px; z-index: 900;
   border-radius: 22px; background: var(--hud-bg); backdrop-filter: blur(34px) saturate(1.9); -webkit-backdrop-filter: blur(34px) saturate(1.9);
   box-shadow: 0 0 0 .5px rgba(255, 255, 255, .16), 0 12px 44px rgba(0, 0, 0, .38);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
@@ -140,7 +140,7 @@ body.rain.moved { cursor: default; }
 #segs i.on { background: #fff; }
 
 #hint {
-  position: fixed; left: 50%; bottom: 52px; z-index: 900; transform: translate(-50%, 10px);
+  position: fixed; left: 50%; top: 40px; z-index: 900; transform: translate(-50%, -10px);
   display: flex; align-items: center; gap: 9px; padding: 10px 18px 10px 20px; border-radius: 999px;
   background: var(--hud-bg); backdrop-filter: blur(30px) saturate(1.8); -webkit-backdrop-filter: blur(30px) saturate(1.8);
   box-shadow: 0 0 0 .5px rgba(255, 255, 255, .16), 0 8px 30px rgba(0, 0, 0, .32);
@@ -155,3 +155,44 @@ body.rain.moved { cursor: default; }
 
 #boot { position: fixed; inset: 0; background: #000; z-index: 1000; opacity: 1; transition: opacity 1.4s ease; pointer-events: none; }
 #boot.off { opacity: 0; }
+
+/* ---------- Menu bar ---------- */
+#menubar {
+  position: absolute; left: 0; right: 0; top: 0; height: 24px; z-index: 3; display: flex; justify-content: space-between; align-items: center;
+  padding: 0 8px; color: #fff; font-size: 13px; font-weight: 500; letter-spacing: .005em;
+  background: rgba(20, 18, 40, .26); backdrop-filter: blur(30px) saturate(1.8); -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  text-shadow: 0 .5px 1px rgba(0, 0, 0, .25);
+}
+.mb-l, .mb-r { display: flex; align-items: center; height: 100%; }
+.mb-i { display: flex; align-items: center; height: 20px; padding: 0 9px; border-radius: 5px; white-space: nowrap; }
+.mb-i:hover { background: rgba(255, 255, 255, .2); }
+.mb-i.b { font-weight: 700; }
+.mb-r .mb-i { padding: 0 7px; }
+.mb-clock { padding: 0 9px !important; font-variant-numeric: tabular-nums; }
+#mb-bat svg { display: block; }
+
+/* ---------- Dock ---------- */
+#dock-wrap { position: absolute; left: 0; right: 0; bottom: 6px; z-index: 2; display: flex; justify-content: center; pointer-events: none; }
+#dock {
+  pointer-events: auto; display: flex; align-items: flex-end; padding: 0 8px 7px; border-radius: 22px; position: relative;
+  background: rgba(255, 255, 255, .24); backdrop-filter: blur(26px) saturate(1.9); -webkit-backdrop-filter: blur(26px) saturate(1.9);
+  box-shadow: 0 0 0 .5px rgba(255, 255, 255, .38) inset, 0 0 0 .5px rgba(0, 0, 0, .28), 0 10px 30px rgba(0, 0, 0, .28);
+}
+.ditem { position: relative; margin: 0 2.5px; flex: none; transition: width .1s ease-out, height .1s ease-out; }
+.dicon { position: absolute; inset: 0; border-radius: 22.4%; overflow: hidden; display: block; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .3), 0 2px 5px rgba(0, 0, 0, .28); will-change: transform; }
+.dicon.sq::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 48%); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35); }
+.dicon.flat { border-radius: 14%; }
+.dicon:not(.sq) { box-shadow: none; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
+.dicon svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.dbadge {
+  position: absolute; right: -1px; top: -1px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ff3b30; color: #fff;
+  font: 600 12px/20px -apple-system, "SF Pro Text", sans-serif; text-align: center; font-style: normal; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2);
+}
+.ditem.run::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: rgba(255, 255, 255, .92); box-shadow: 0 0 2px rgba(0, 0, 0, .4); }
+.dsep { width: 1px; height: 80%; align-self: center; margin: 0 7px 3px; background: rgba(255, 255, 255, .36); flex: none; }
+.dtip {
+  position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%); padding: 4px 11px; border-radius: 7px; white-space: nowrap; pointer-events: none;
+  background: rgba(60, 60, 64, .78); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: #fff; font-size: 13px; font-weight: 500;
+  box-shadow: 0 0 0 .5px rgba(255, 255, 255, .2), 0 4px 14px rgba(0, 0, 0, .3); opacity: 0; transition: opacity .12s;
+}
+.ditem:hover .dtip { opacity: 1; }
