@@ -52,12 +52,12 @@
 
 <script>
   /*
-   * KONFIG – a két zip fájl helye. A zipek a GitHub Release-ben vannak.
-   * Ha a zipeket pl. GitHub Release-ben tárolod, ide írd be a teljes URL-eket.
+   * A zip fájlok 100 MB alatti darabokban vannak a repóban (GitHub/Vercel fájlméret-limit),
+   * a gomb letölti és egyetlen zip-pé fűzi össze őket.
    */
   const FILES = {
-    x64:   'https://github.com/DevTop-dev/Jipeng/releases/latest/download/HELP-mac-x64.zip',     // Intel Mac-ek (és Apple Silicon is, Rosetta-val)
-    arm64: 'https://github.com/DevTop-dev/Jipeng/releases/latest/download/HELP-mac-arm64.zip'    // Apple Silicon (M1/M2/M3/M4…)
+    x64:   { name: 'HELP-mac-x64.zip',   parts: [['downloads/HELP-mac-x64.zip.part0', 66060288], ['downloads/HELP-mac-x64.zip.part1', 59052820]] },
+    arm64: { name: 'HELP-mac-arm64.zip', parts: [['downloads/HELP-mac-arm64.zip.part0', 66060288], ['downloads/HELP-mac-arm64.zip.part1', 54930527]] }
   };
 
   // Biztos felismerés esetén Apple Silicon build, minden más esetben az Intel build, mert az mindenhol elindul.
@@ -80,12 +80,36 @@
 
   const btn = document.getElementById('dl');
   const label = btn.textContent;
+  let busy = false;
+
   btn.addEventListener('click', async () => {
-    const href = await pick();
-    const a = document.createElement('a');
-    a.href = href; a.download = href.split('/').pop(); document.body.appendChild(a); a.click(); a.remove();
-    btn.textContent = 'Downloading…';
-    setTimeout(() => { btn.textContent = label; }, 2600);
+    if (busy) return;
+    busy = true;
+    const f = await pick();
+    const total = f.parts.reduce((n, p) => n + p[1], 0);
+    const chunks = []; let got = 0;
+    try {
+      btn.textContent = 'Downloading 0%';
+      for (const [url] of f.parts) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(res.status);
+        const rd = res.body.getReader();
+        for (;;) {
+          const { done, value } = await rd.read();
+          if (done) break;
+          chunks.push(value); got += value.length;
+          btn.textContent = 'Downloading ' + Math.min(99, Math.floor(got / total * 100)) + '%';
+        }
+      }
+      const href = URL.createObjectURL(new Blob(chunks, { type: 'application/zip' }));
+      const a = document.createElement('a');
+      a.href = href; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 60000);
+      btn.textContent = 'Done';
+    } catch (e) {
+      btn.textContent = 'Try again';
+    }
+    setTimeout(() => { btn.textContent = label; busy = false; }, 2600);
   });
 </script>
 </body>
