@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HELP</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="wall"></canvas>
+    <div id="icons"></div>
+    <div id="windows"></div>
+  </div>
+
+  <div id="dim"></div>
+  <div id="rainwrap">
+    <canvas id="rain"></canvas>
+    <canvas id="bloom"></canvas>
+    <div id="scan"></div>
+    <div id="vignette"></div>
+  </div>
+
+  <div id="hud">
+    <svg id="spk" width="64" height="64" viewBox="0 0 64 64" fill="none">
+      <path d="M10 24h10l14-11v38L20 40H10z" fill="#fff"/>
+      <path id="w1" d="M41 25c3 3.2 3 10.8 0 14" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+      <path id="w2" d="M46.5 19.5c6 6.2 6 18.8 0 25" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+      <path id="w3" d="M52 14c9 9.2 9 26.8 0 36" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+      <path id="mute" d="M42 24l12 16M54 24L42 40" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity="0"/>
+    </svg>
+    <div id="segs"></div>
+  </div>
+  <div id="hint"><span>Press</span><kbd>esc</kbd><span>to exit</span></div>
+  <div id="boot"></div>
+  <script src="app.js"></script>
+</body>
+</html>
